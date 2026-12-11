@@ -31,7 +31,7 @@ class UserService {
       .returning({
         id: usersTable.id,
       });
-    if (!userInsertResult || userInsertResult.length === 0)
+    if (!userInsertResult || userInsertResult.length === 0 || !userInsertResult[0]?.id)
       throw new Error(`Something went wrong while creating a user`);
     return {
       id: userInsertResult[0]?.id,

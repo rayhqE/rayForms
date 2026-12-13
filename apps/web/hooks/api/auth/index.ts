@@ -23,3 +23,27 @@ export const useSignup = () => {
     status,
   };
 };
+
+export const useSignIn = () => {
+  const {
+    mutateAsync: signinUserWithEmailAndPassworddAsync,
+    mutate: signinUserWithEmailAndPassword,
+    error,
+    failureCount,
+    isError,
+    isIdle,
+    isSuccess,
+    status,
+  } = trpc.auth.signinUserWithEmailAndPassword.useMutation();
+
+  return {
+    signinUserWithEmailAndPassworddAsync,
+    signinUserWithEmailAndPassword,
+    error,
+    failureCount,
+    isError,
+    isIdle,
+    isSuccess,
+    status,
+  };
+}

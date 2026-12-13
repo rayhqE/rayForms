@@ -7,3 +7,9 @@ export const createUserWithEmailAndPasswordInput = z.object({
 export type CreateUserWithEmailAndPasswordInputType = z.infer<
   typeof createUserWithEmailAndPasswordInput
 >;
+
+export const generateUserTokenPayload = z.object({
+  id: z.string().describe("uuid of the user"),
+});
+
+export type generateUserTokenPayloadType = z.infer<typeof generateUserTokenPayload>;

@@ -15,6 +15,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { trpc } from "~/trpc/client";
 import { useSignup } from "~/hooks/api/auth";
+import { useRouter } from "next/navigation";
 
 type SignupFormValues = {
   name: string;
@@ -25,7 +26,7 @@ type SignupFormValues = {
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
   const { createUserWithEmailAndPasswordAsync } = useSignup();
-
+  const router = useRouter();
   const { register, handleSubmit } = useForm<SignupFormValues>();
 
   const onSubmit = async (values: SignupFormValues) => {
@@ -36,6 +37,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
       password: values.password,
     });
     console.log(`User Created with ID=${id}`);
+    router.replace("/dashboard");
   };
 
   return (

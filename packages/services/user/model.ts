@@ -12,8 +12,7 @@ export const generateUserTokenPayload = z.object({
   id: z.string().describe("uuid of the user"),
 });
 
-export type generateUserTokenPayloadType = z.infer<typeof generateUserTokenPayload>;
-
+export type GenerateUserTokenPayloadType = z.infer<typeof generateUserTokenPayload>;
 
 export const signinUserWithEmailAndPasswordInput = z.object({
   email: z.email().describe("email address of the user "),

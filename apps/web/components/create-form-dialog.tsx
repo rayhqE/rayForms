@@ -17,7 +17,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
-import { useCreateForm } from "~/hooks/api/forms";
+import { useCreateForm } from "~/hooks/api/form";
 
 type CreateFormValues = {
   title: string;

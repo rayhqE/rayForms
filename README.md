@@ -1,135 +1,177 @@
-# Turborepo starter
+# rayForms
 
-This Turborepo starter is maintained by the Turborepo core team.
+**rayForms** is a full-stack form builder SaaS built in a Turborepo monorepo. It features a visual form builder, secure cookie-based auth, shareable public form links, a submissions view, and an OpenAPI-documented backend powered by tRPC + Express.
 
-## Using this example
+> **This is an MVP** — built as a hands-on learning project to implement a full end-to-end SaaS architecture. Core flows are functional; the project is actively being developed toward a complete product.
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
-```
+## Tech Stack
 
-## What's inside?
+| Layer | Tech |
+|---|---|
+| Monorepo | Turborepo + pnpm workspaces |
+| Frontend | Next.js (App Router), React, Tailwind CSS 4, TanStack Query, tRPC client, shadcn/ui |
+| Backend | Express, tRPC server, OpenAPI via `trpc-to-openapi`, Scalar docs |
+| Database | PostgreSQL with Drizzle ORM + Drizzle Kit |
+| Auth | Email/password, JWT access token + refresh sessions (cookie-based) |
 
-This Turborepo includes the following packages/apps:
+---
 
-### Apps and Packages
+## Features
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- **Authentication** — Sign up / sign in with email + password, JWT sessions with cookie-based refresh
+- **Form builder** — Create forms and manage fields (label, type, required, ordering)
+- **Field types** — Short text, long text, email, number, single select, multi-select, checkbox, rating, date
+- **Public form links** — Share forms by ID; respondents can fill and submit without an account
+- **Submissions view** — See all responses per form with dynamic field columns
+- **OpenAPI docs** — Auto-generated from tRPC metadata, served via Scalar at `/docs`
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+---
 
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## Monorepo Structure
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+rayForms/
+  apps/
+    web/              Next.js frontend
+    api/              Express API server (tRPC + OpenAPI + Scalar docs)
+  packages/
+    database/         Drizzle schema, models, migrations
+    services/         Domain services (form, form-field, form-submission, user)
+    trpc/             Shared tRPC server + client package
+    logger/           Shared logger
+    eslint-config/    Shared lint config
+    typescript-config/ Shared TS config
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+---
 
+## App Routes (Frontend)
+
+| Route | Description |
+|---|---|
+| `/` | Redirects to dashboard or login |
+| `/login` | Sign in |
+| `/signup` | Sign up |
+| `/dashboard` | Main dashboard |
+| `/dashboard/forms` | List of user's forms |
+| `/dashboard/forms/:id` | Form builder (field CRUD) |
+| `/dashboard/forms/:id/submissions` | Submissions view |
+| `/form/:form_id` | Public form page (shareable) |
+
+---
+
+## API Endpoints
+
+Base: `/trpc/*` (tRPC) · `/api/*` (OpenAPI routes) · `GET /docs` (Scalar)
+
+**Authentication**
 ```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+POST /api/auth/login
+POST /api/auth/signup
+GET  /api/auth/me
+POST /api/auth/logout
 ```
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
+**Forms**
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+POST /api/form/createForm
+POST /api/form/listForms
+POST /api/form/getFields
+POST /api/form/createField
+POST /api/form/updateField
+POST /api/form/deleteField
+GET  /api/form/getForm             (public)
+POST /api/form/submitForm          (public)
+GET  /api/form/getFormSubmissions
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+---
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+## Environment Variables
 
+Uses `dotenv` via scripts, so a root `.env` is shared across all apps.
+
+```env
+# Database
+DATABASE_URL=
+
+# Auth
+JWT_SECRET=
+JWT_EXPIRES_IN=15m
+REFRESH_TOKEN_EXPIRES_IN=30d
+
+# API (apps/api)
+PORT=8000
+BASE_URL=http://localhost:8000
+CORS_ORIGIN=http://localhost:3000
+
+# Frontend (apps/web)
+NEXT_PUBLIC_API_URL=http://localhost:8000/trpc
 ```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+---
+
+## Local Setup
+
+**1. Install dependencies**
+```bash
+pnpm install
 ```
 
-## Useful Links
+**2. Configure `.env`** at the repo root (see above).
 
-Learn more about the power of Turborepo:
+**3. Start Postgres (optional local DB)**
+```bash
+docker compose up -d
+```
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+**4. Run migrations**
+```bash
+pnpm db:generate
+pnpm db:migrate
+```
+
+**5. Start all apps**
+```bash
+pnpm dev
+```
+
+| Service | URL |
+|---|---|
+| Web | http://localhost:3000 |
+| API | http://localhost:8000 |
+| API Docs | http://localhost:8000/docs |
+
+---
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Run all dev servers via Turbo |
+| `pnpm build` | Build all packages and apps |
+| `pnpm lint` | Lint the workspace |
+| `pnpm check-types` | Typecheck the workspace |
+| `pnpm db:generate` | Generate Drizzle migration files |
+| `pnpm db:migrate` | Apply Drizzle migrations |
+
+---
+
+## Status
+
+This project is a work in progress. What's planned but not yet implemented:
+
+- [ ] Form publish / unpublish / archive / delete
+- [ ] Google sign-in
+- [ ] Response analytics dashboard
+- [ ] CSV export
+- [ ] Email notifications
+- [ ] Custom form themes
+- [ ] Explore / public form discovery page
+- [ ] Pricing page
+
+---
+
+*Built by Rayyan as a full-stack SaaS learning project.*

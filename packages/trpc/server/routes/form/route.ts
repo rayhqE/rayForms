@@ -156,7 +156,7 @@ export const formRouter = router({
   getFormSubmissions: authenticatedProcedure
     .meta({
       openapi: {
-        method: "POST",
+        method: "GET",
         path: getPath("/getFormSubmissions"),
         tags: TAGS,
         protect: true,

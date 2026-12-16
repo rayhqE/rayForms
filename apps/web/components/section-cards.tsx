@@ -1,6 +1,13 @@
-import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react"
+"use client";
 
-import { Badge } from "~/components/ui/badge"
+import {
+  IconFileDescription,
+  IconInbox,
+  IconTrendingUp,
+  IconClock,
+} from "@tabler/icons-react";
+
+import { Badge } from "~/components/ui/badge";
 import {
   Card,
   CardAction,
@@ -8,95 +15,114 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "~/components/ui/card"
+} from "~/components/ui/card";
+import { useListForms } from "~/hooks/api/form";
 
 export function SectionCards() {
+  const { forms, isLoading } = useListForms();
+
+  const totalForms = forms?.length ?? 0;
+
+  const recentForms =
+    forms?.filter((f) => {
+      if (!f.createdAt) return false;
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      return new Date(f.createdAt) >= weekAgo;
+    }).length ?? 0;
+
+  const latestUpdated = forms?.reduce<Date | null>((latest, f) => {
+    if (!f.updatedAt) return latest;
+    const d = new Date(f.updatedAt);
+    return !latest || d > latest ? d : latest;
+  }, null);
+
+  const lastActivityLabel = latestUpdated
+    ? latestUpdated.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    : "—";
+
   return (
-    <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
+    <div className="*:data-[slot=card]:shadow-[4px_4px_0px_black] grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+      {/* Total Forms */}
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Total Revenue</CardDescription>
+          <CardDescription className="flex items-center gap-1.5">
+            <IconFileDescription className="size-4" /> Total Forms
+          </CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            $1,250.00
+            {isLoading ? "—" : totalForms}
           </CardTitle>
           <CardAction>
-            <Badge variant="outline">
+            <Badge variant="secondary">
               <IconTrendingUp />
-              +12.5%
+              {recentForms} this week
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Trending up this month <IconTrendingUp className="size-4" />
-          </div>
-          <div className="text-muted-foreground">
-            Visitors for the last 6 months
-          </div>
+          <div className="font-medium">Forms you&apos;ve built</div>
+          <div className="text-muted-foreground">Across your workspace</div>
         </CardFooter>
       </Card>
+
+      {/* Total Submissions — placeholder until analytics endpoint */}
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>New Customers</CardDescription>
+          <CardDescription className="flex items-center gap-1.5">
+            <IconInbox className="size-4" /> Total Submissions
+          </CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            1,234
+            —
           </CardTitle>
           <CardAction>
-            <Badge variant="outline">
-              <IconTrendingDown />
-              -20%
-            </Badge>
+            <Badge variant="outline">Coming soon</Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Down 20% this period <IconTrendingDown className="size-4" />
-          </div>
-          <div className="text-muted-foreground">
-            Acquisition needs attention
-          </div>
+          <div className="font-medium">Responses across all forms</div>
+          <div className="text-muted-foreground">Aggregate analytics in progress</div>
         </CardFooter>
       </Card>
+
+      {/* Completion Rate — placeholder */}
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Active Accounts</CardDescription>
+          <CardDescription className="flex items-center gap-1.5">
+            <IconTrendingUp className="size-4" /> Completion Rate
+          </CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            45,678
+            —
           </CardTitle>
           <CardAction>
-            <Badge variant="outline">
-              <IconTrendingUp />
-              +12.5%
-            </Badge>
+            <Badge variant="outline">Coming soon</Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Strong user retention <IconTrendingUp className="size-4" />
-          </div>
-          <div className="text-muted-foreground">Engagement exceed targets</div>
+          <div className="font-medium">Submissions ÷ views</div>
+          <div className="text-muted-foreground">Requires view tracking</div>
         </CardFooter>
       </Card>
+
+      {/* Last Activity */}
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Growth Rate</CardDescription>
+          <CardDescription className="flex items-center gap-1.5">
+            <IconClock className="size-4" /> Last Activity
+          </CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            4.5%
+            {isLoading ? "—" : lastActivityLabel}
           </CardTitle>
           <CardAction>
-            <Badge variant="outline">
-              <IconTrendingUp />
-              +4.5%
+            <Badge variant="secondary">
+              {totalForms > 0 ? "Active" : "No forms yet"}
             </Badge>
           </CardAction>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Steady performance increase <IconTrendingUp className="size-4" />
-          </div>
-          <div className="text-muted-foreground">Meets growth projections</div>
+          <div className="font-medium">Most recent form update</div>
+          <div className="text-muted-foreground">Across your workspace</div>
         </CardFooter>
       </Card>
     </div>
-  )
+  );
 }

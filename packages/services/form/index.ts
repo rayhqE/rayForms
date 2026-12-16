@@ -1,7 +1,6 @@
 import { db, eq, asc } from "@repo/database";
 import { formsTable } from "@repo/database/models/form";
 import { formFieldsTable } from "@repo/database/models/form-field";
-import { formSubmissionTable } from "@repo/database/models/form-submission";
 import {
   type CreateFormInputType,
   createFormInput,
@@ -9,8 +8,6 @@ import {
   listFormsByUserIdInput,
   type GetFormByIdInputType,
   getFormByIdInput,
-  type SubmitFormInputType,
-  submitFormInput,
 } from "./model";
 
 class FormService {
@@ -78,19 +75,6 @@ class FormService {
       .map((r) => r.field as NonNullable<typeof r.field>);
 
     return { id, title, description, createdAt, updatedAt, fields };
-  }
-
-  public async submitForm(payload: SubmitFormInputType) {
-    const { formId, values } = await submitFormInput.parseAsync(payload);
-
-    const result = await db.insert(formSubmissionTable).values({ formId, values }).returning({
-      id: formSubmissionTable.id,
-    });
-
-    if (!result || result.length === 0 || !result[0]?.id)
-      throw new Error(`Something went wrong while submitting the form`);
-
-    return { id: result[0].id };
   }
 }
 

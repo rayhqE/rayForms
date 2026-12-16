@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { authenticatedProcedure, publicProcedure, router } from "../../trpc";
-import { formService, formFieldService } from "../../services";
+import { formService, formFieldService, formSubmissionService } from "../../services";
 import { generatePath } from "../../utils/path-generator";
 import {
   createFormInputModel,
@@ -18,6 +18,8 @@ import {
   getFormOutputModel,
   submitFormInputModel,
   submitFormOutputModel,
+  getFormSubmissionsInputModel,
+  getFormSubmissionsOutputModel,
 } from "./model";
 
 const TAGS = ["Form"];
@@ -63,12 +65,13 @@ export const formRouter = router({
       return forms;
     }),
 
-  getFields: publicProcedure
+  getFields: authenticatedProcedure
     .meta({
       openapi: {
         method: "POST",
         path: getPath("/getFields"),
         tags: TAGS,
+        protect: true,
       },
     })
     .input(getFieldsInputModel)
@@ -133,7 +136,7 @@ export const formRouter = router({
     .input(submitFormInputModel)
     .output(submitFormOutputModel)
     .mutation(async ({ input }) => {
-      return formService.submitForm(input);
+      return formSubmissionService.submitForm(input);
     }),
 
   getForm: publicProcedure
@@ -148,5 +151,20 @@ export const formRouter = router({
     .output(getFormOutputModel)
     .query(async ({ input }) => {
       return formService.getFormById({ formId: input.formId });
+    }),
+
+  getFormSubmissions: authenticatedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: getPath("/getFormSubmissions"),
+        tags: TAGS,
+        protect: true,
+      },
+    })
+    .input(getFormSubmissionsInputModel)
+    .output(getFormSubmissionsOutputModel)
+    .query(async ({ input }) => {
+      return formSubmissionService.getFormSubmissions({ formId: input.formId });
     }),
 });

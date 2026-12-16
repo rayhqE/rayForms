@@ -164,3 +164,43 @@ export const useDeleteField = () => {
     status,
   };
 };
+
+export const useGetFormSubmissions = (formId: string) => {
+  const {
+    data: submissions,
+    error,
+    isFetched,
+    isFetching,
+    isLoading,
+    status,
+    refetch,
+  } = trpc.form.getFormSubmissions.useQuery({ formId });
+
+  return { submissions, error, isFetched, isFetching, isLoading, status, refetch };
+};
+
+export const useSubmitForm = () => {
+  const {
+    mutateAsync: submitFormAsync,
+    mutate: submitForm,
+    error,
+    failureCount,
+    isError,
+    isIdle,
+    isPending,
+    isSuccess,
+    status,
+  } = trpc.form.submitForm.useMutation();
+
+  return {
+    submitFormAsync,
+    submitForm,
+    error,
+    failureCount,
+    isError,
+    isIdle,
+    isPending,
+    isSuccess,
+    status,
+  };
+};

@@ -95,7 +95,7 @@ export const submitFormInputModel = z.object({
   values: z
     .array(
       z.object({
-        fieldId: z.string().uuid().describe("UUID of the form field"),
+        formFieldId: z.string().uuid().describe("UUID of the form field"),
         value: z.string().describe("Answer value for this field"),
       }),
     )

@@ -25,7 +25,7 @@ class FormSubmissionService {
   public async getFormSubmissions(payload: GetFormSubmissionsInputType) {
     const { formId } = await getFormSubmissionsInput.parseAsync(payload);
 
-    return await db
+    const rows = await db
       .select({
         id: formSubmissionTable.id,
         values: formSubmissionTable.values,
@@ -34,6 +34,11 @@ class FormSubmissionService {
       .from(formSubmissionTable)
       .where(eq(formSubmissionTable.formId, formId))
       .orderBy(desc(formSubmissionTable.createdAt));
+
+    return rows.map((row) => ({
+      ...row,
+      values: row.values ?? null,
+    }));
   }
 }
 

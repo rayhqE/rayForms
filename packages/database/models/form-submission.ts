@@ -15,7 +15,7 @@ import { formsTable } from "./form";
 import { formFieldsTable } from "./form-field";
 
 export interface FormSubmissionValue {
-  fieldId: string;
+  formFieldId: string;
   value: string;
 }
 

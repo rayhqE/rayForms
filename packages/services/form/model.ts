@@ -19,3 +19,17 @@ export const getFormByIdInput = z.object({
 });
 
 export type GetFormByIdInputType = z.infer<typeof getFormByIdInput>;
+
+export const submitFormInput = z.object({
+  formId: z.string().uuid(),
+  values: z
+    .array(
+      z.object({
+        fieldId: z.string().uuid(),
+        value: z.string(),
+      }),
+    )
+    .min(1),
+});
+
+export type SubmitFormInputType = z.infer<typeof submitFormInput>;

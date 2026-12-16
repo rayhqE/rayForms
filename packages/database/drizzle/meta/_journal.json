@@ -29,6 +29,13 @@
       "when": 1797326312755,
       "tag": "0003_lethal_warpath",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797402202166,
+      "tag": "0004_fuzzy_thing",
+      "breakpoints": true
     }
   ]
 }

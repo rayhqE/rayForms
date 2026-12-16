@@ -16,6 +16,8 @@ import {
   getFieldsOutputModel,
   getFormInputModel,
   getFormOutputModel,
+  submitFormInputModel,
+  submitFormOutputModel,
 } from "./model";
 
 const TAGS = ["Form"];
@@ -61,13 +63,12 @@ export const formRouter = router({
       return forms;
     }),
 
-  getFields: authenticatedProcedure
+  getFields: publicProcedure
     .meta({
       openapi: {
         method: "POST",
         path: getPath("/getFields"),
         tags: TAGS,
-        protect: true,
       },
     })
     .input(getFieldsInputModel)
@@ -119,6 +120,20 @@ export const formRouter = router({
     .output(deleteFieldOutputModel)
     .mutation(async ({ input }) => {
       return formFieldService.deleteField(input);
+    }),
+
+  submitForm: publicProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: getPath("/submitForm"),
+        tags: TAGS,
+      },
+    })
+    .input(submitFormInputModel)
+    .output(submitFormOutputModel)
+    .mutation(async ({ input }) => {
+      return formService.submitForm(input);
     }),
 
   getForm: publicProcedure

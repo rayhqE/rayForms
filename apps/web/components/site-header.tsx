@@ -1,7 +1,6 @@
 "use client"
 
 import { IconLogout, IconMenu2, IconSettings } from "@tabler/icons-react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { toast } from "sonner"
 
@@ -51,11 +50,9 @@ export function SiteHeader() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuItem asChild>
-                <Link href="/settings" className="flex items-center gap-2">
-                  <IconSettings className="size-4" />
-                  Settings
-                </Link>
+              <DropdownMenuItem onClick={() => toast.info("Settings coming soon!")}>
+                <IconSettings className="size-4" />
+                Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

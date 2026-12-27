@@ -138,3 +138,12 @@
   from { transform: translateY(0); }
   to { transform: translateY(calc(-100% - var(--gap, 0.75rem))); }
 }
+
+@keyframes grid {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+@theme {
+  --animate-grid: grid 20s linear infinite;
+}

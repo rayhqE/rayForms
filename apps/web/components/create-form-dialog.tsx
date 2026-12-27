@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { PlusIcon } from "lucide-react";
 
@@ -24,8 +25,9 @@ type CreateFormValues = {
   description?: string;
 };
 
-export function CreateFormDialog() {
+export function CreateFormDialog({ redirectOnCreate = false }: { redirectOnCreate?: boolean }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const { createFormAsync, isPending } = useCreateForm();
   const {
     register,
@@ -35,12 +37,15 @@ export function CreateFormDialog() {
   } = useForm<CreateFormValues>();
 
   const onSubmit = async (values: CreateFormValues) => {
-    await createFormAsync({
+    const result = await createFormAsync({
       title: values.title,
       description: values.description || undefined,
     });
     reset();
     setOpen(false);
+    if (redirectOnCreate && result?.id) {
+      router.push(`/dashboard/forms/${result.id}`);
+    }
   };
 
   return (

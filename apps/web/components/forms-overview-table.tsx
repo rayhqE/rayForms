@@ -36,7 +36,7 @@ export function FormsOverviewTable() {
             {isLoading ? "Loading…" : `${forms?.length ?? 0} form${forms?.length !== 1 ? "s" : ""} total`}
           </p>
         </div>
-        <CreateFormDialog />
+        <CreateFormDialog redirectOnCreate />
       </div>
 
       <div className="overflow-hidden rounded-xl border-2 border-black shadow-[4px_4px_0px_black]">
@@ -68,7 +68,7 @@ export function FormsOverviewTable() {
                 <TableCell colSpan={6} className="h-32 text-center">
                   <div className="flex flex-col items-center gap-2">
                     <p className="text-muted-foreground text-sm">No forms yet.</p>
-                    <CreateFormDialog />
+                    <CreateFormDialog redirectOnCreate />
                   </div>
                 </TableCell>
               </TableRow>

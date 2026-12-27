@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { cn } from "cn";
 
 import { Button } from "~/components/ui/button";
@@ -19,14 +21,23 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
   const { signinUserWithEmailAndPassworddAsync } = useSignIn();
   const router = useRouter();
   const { register, handleSubmit } = useForm<LoginFormValues>();
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
 
   const onSubmit = async (values: LoginFormValues) => {
-    console.log(values);
-    const { id } = await signinUserWithEmailAndPassworddAsync({
-      email: values.email,
-      password: values.password,
-    });
-    router.replace("/dashboard");
+    setError(null);
+    setIsPending(true);
+    try {
+      await signinUserWithEmailAndPassworddAsync({
+        email: values.email,
+        password: values.password,
+      });
+      router.replace("/dashboard");
+    } catch (e: any) {
+      setError(e?.message ?? "Invalid email or password");
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (
@@ -50,24 +61,21 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 />
               </Field>
               <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a>
-                </div>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
                 <Input id="password" type="password" required {...register("password")} />
               </Field>
+              {error && (
+                <p className="text-sm font-medium text-destructive">{error}</p>
+              )}
               <Field>
-                <Button type="submit">Login</Button>
-                <Button variant="outline" type="button">
-                  Login with Google
+                <Button type="submit" disabled={isPending}>
+                  {isPending ? "Logging in…" : "Login"}
                 </Button>
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="#">Sign up</a>
+                  Don&apos;t have an account?{" "}
+                  <Link href="/signup" className="underline underline-offset-2 font-semibold">
+                    Sign up
+                  </Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

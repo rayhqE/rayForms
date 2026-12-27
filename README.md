@@ -1,177 +1,135 @@
 # rayForms
 
-**rayForms** is a full-stack form builder SaaS built in a Turborepo monorepo. It features a visual form builder, secure cookie-based auth, shareable public form links, a submissions view, and an OpenAPI-documented backend powered by tRPC + Express.
+A form builder for creating forms, sharing them with a link and collecting responses.
 
-> **This is an MVP** — built as a hands-on learning project to implement a full end-to-end SaaS architecture. Core flows are functional; the project is actively being developed toward a complete product.
+**Live:** [ray-forms.vercel.app](https://ray-forms.vercel.app) · **API docs:** [rayforms.onrender.com/docs](https://rayforms.onrender.com/docs)
 
----
+![rayForms landing page](apps/web/public/thumbnail.png)
 
-## Tech Stack
+rayForms is a full-stack web app. You create a form, add the fields you need and share its public link. Anyone with the link can respond without an account, and every response shows up in your dashboard.
 
-| Layer | Tech |
-|---|---|
-| Monorepo | Turborepo + pnpm workspaces |
-| Frontend | Next.js (App Router), React, Tailwind CSS 4, TanStack Query, tRPC client, shadcn/ui |
-| Backend | Express, tRPC server, OpenAPI via `trpc-to-openapi`, Scalar docs |
-| Database | PostgreSQL with Drizzle ORM + Drizzle Kit |
-| Auth | Email/password, JWT access token + refresh sessions (cookie-based) |
-
----
+It is an MVP, and more features are on the way. See [What's next](#whats-next).
 
 ## Features
 
-- **Authentication** — Sign up / sign in with email + password, JWT sessions with cookie-based refresh
-- **Form builder** — Create forms and manage fields (label, type, required, ordering)
-- **Field types** — Short text, long text, email, number, single select, multi-select, checkbox, rating, date
-- **Public form links** — Share forms by ID; respondents can fill and submit without an account
-- **Submissions view** — See all responses per form with dynamic field columns
-- **OpenAPI docs** — Auto-generated from tRPC metadata, served via Scalar at `/docs`
+- Sign up and sign in with email and password
+- Form builder to add, edit and delete fields
+- Five field types: text, number, email, yes/no and password
+- Label, description, placeholder and required setting for each field
+- Public link for every form, with no account needed to respond
+- Submissions page for each form, with a column for every field
+- Interactive API docs generated from the tRPC routes
+- Light and dark theme
 
----
+## How it works
 
-## Monorepo Structure
+1. You sign up, and the API sets a signed JWT in an HTTP-only cookie.
+2. You create a form in the dashboard and add fields to it.
+3. You share the public link, `/form/<form-id>`.
+4. Someone fills in the form, and the API saves the response in PostgreSQL.
+5. You read the responses on the form's submissions page.
 
-```
-rayForms/
-  apps/
-    web/              Next.js frontend
-    api/              Express API server (tRPC + OpenAPI + Scalar docs)
-  packages/
-    database/         Drizzle schema, models, migrations
-    services/         Domain services (form, form-field, form-submission, user)
-    trpc/             Shared tRPC server + client package
-    logger/           Shared logger
-    eslint-config/    Shared lint config
-    typescript-config/ Shared TS config
-```
+The web app calls the API through tRPC, so types are shared from the database to the UI. The same routes are also available as a REST API under `/api`, documented at `/docs`.
 
----
+## Tech stack
 
-## App Routes (Frontend)
-
-| Route | Description |
+| Area | Tools |
 |---|---|
-| `/` | Redirects to dashboard or login |
-| `/login` | Sign in |
-| `/signup` | Sign up |
-| `/dashboard` | Main dashboard |
-| `/dashboard/forms` | List of user's forms |
-| `/dashboard/forms/:id` | Form builder (field CRUD) |
-| `/dashboard/forms/:id/submissions` | Submissions view |
-| `/form/:form_id` | Public form page (shareable) |
+| Monorepo | Turborepo, pnpm workspaces |
+| Frontend | Next.js 16, React 19, TypeScript |
+| UI | Tailwind CSS 4, shadcn/ui |
+| Data fetching | tRPC 11, TanStack Query |
+| Backend | Express 5, tRPC 11 |
+| API docs | trpc-to-openapi, Scalar |
+| Database | PostgreSQL with Drizzle ORM |
+| Authentication | JWT in an HTTP-only cookie |
+| Hosting | Vercel (web), Render (API), Neon (database) |
 
----
+## Project structure
 
-## API Endpoints
-
-Base: `/trpc/*` (tRPC) · `/api/*` (OpenAPI routes) · `GET /docs` (Scalar)
-
-**Authentication**
 ```
-POST /api/auth/login
-POST /api/auth/signup
-GET  /api/auth/me
-POST /api/auth/logout
-```
-
-**Forms**
-```
-POST /api/form/createForm
-POST /api/form/listForms
-POST /api/form/getFields
-POST /api/form/createField
-POST /api/form/updateField
-POST /api/form/deleteField
-GET  /api/form/getForm             (public)
-POST /api/form/submitForm          (public)
-GET  /api/form/getFormSubmissions
+apps/
+  web/         Next.js frontend
+  api/         Express server for tRPC, REST and API docs
+packages/
+  database/    Drizzle schema and migrations
+  services/    Business logic for users, forms, fields and submissions
+  trpc/        tRPC routes and client
+  logger/      Shared logger
 ```
 
----
+## Getting started
 
-## Environment Variables
+### What you need
 
-Uses `dotenv` via scripts, so a root `.env` is shared across all apps.
+- Node.js 20.9 or newer
+- pnpm
+- Docker, or your own PostgreSQL database
 
-```env
-# Database
-DATABASE_URL=
+### 1. Install
 
-# Auth
-JWT_SECRET=
-JWT_EXPIRES_IN=15m
-REFRESH_TOKEN_EXPIRES_IN=30d
-
-# API (apps/api)
-PORT=8000
-BASE_URL=http://localhost:8000
-CORS_ORIGIN=http://localhost:3000
-
-# Frontend (apps/web)
-NEXT_PUBLIC_API_URL=http://localhost:8000/trpc
-```
-
----
-
-## Local Setup
-
-**1. Install dependencies**
 ```bash
+git clone https://github.com/rayhqE/rayForms.git
+cd rayForms
 pnpm install
 ```
 
-**2. Configure `.env`** at the repo root (see above).
+### 2. Add environment variables
 
-**3. Start Postgres (optional local DB)**
+Create a `.env` file in the project root:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/dev
+JWT_SECRET=<a long random string>
+```
+
+Then link it into every app and package. On Windows, run this in Git Bash:
+
+```bash
+bash setup.sh
+```
+
+### 3. Set up the database
+
 ```bash
 docker compose up -d
+pnpm --filter @repo/database db:migrate
 ```
 
-**4. Run migrations**
-```bash
-pnpm db:generate
-pnpm db:migrate
-```
+### 4. Run
 
-**5. Start all apps**
 ```bash
 pnpm dev
 ```
 
 | Service | URL |
 |---|---|
-| Web | http://localhost:3000 |
-| API | http://localhost:8000 |
-| API Docs | http://localhost:8000/docs |
+| Web app | [localhost:3000](http://localhost:3000) |
+| API | [localhost:8000](http://localhost:8000) |
+| API docs | [localhost:8000/docs](http://localhost:8000/docs) |
 
----
+## Deployment
 
-## Scripts
+The web app and API are deployed separately, each with its own environment variables.
 
-| Command | Description |
-|---|---|
-| `pnpm dev` | Run all dev servers via Turbo |
-| `pnpm build` | Build all packages and apps |
-| `pnpm lint` | Lint the workspace |
-| `pnpm check-types` | Typecheck the workspace |
-| `pnpm db:generate` | Generate Drizzle migration files |
-| `pnpm db:migrate` | Apply Drizzle migrations |
+| Variable | Where | Value |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Web | URL of the API, without `/trpc` |
+| `DATABASE_URL` | API | PostgreSQL connection string |
+| `JWT_SECRET` | API | A long random string |
+| `CORS_ORIGIN` | API | URL of the web app |
+| `BASE_URL` | API | URL of the API, used in the API docs |
+| `NODE_ENV` | API | `prod` (not `production`) |
 
----
+Build the API with `pnpm --filter @repo/api build` and start it with `pnpm --filter @repo/api start`.
 
-## Status
+Migrations do not run on deploy. After a schema change, run `db:migrate` against the production database.
 
-This project is a work in progress. What's planned but not yet implemented:
+## What's next
 
-- [ ] Form publish / unpublish / archive / delete
-- [ ] Google sign-in
-- [ ] Response analytics dashboard
+- [ ] Log out and account settings
+- [ ] Publish, unpublish and delete forms
+- [ ] Response analytics
 - [ ] CSV export
 - [ ] Email notifications
-- [ ] Custom form themes
-- [ ] Explore / public form discovery page
-- [ ] Pricing page
-
----
-
-*Built by Rayyan as a full-stack SaaS learning project.*
+- [ ] Google sign-in

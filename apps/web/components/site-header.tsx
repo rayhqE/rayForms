@@ -1,7 +1,8 @@
 "use client"
 
-import { IconMenu2, IconSettings } from "@tabler/icons-react"
+import { IconLogout, IconMenu2, IconSettings } from "@tabler/icons-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { usePathname } from "next/navigation"
 
 import { AnimatedThemeToggler } from "~/components/ui/animated-theme-toggler"
@@ -10,22 +11,32 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu"
 import { Separator } from "~/components/ui/separator"
 import { SidebarTrigger } from "~/components/ui/sidebar"
+import { useLogout } from "~/hooks/api/auth"
 
 const titles: Record<string, string> = {
+  "/dashboard/forms": "Forms",
   "/dashboard": "Dashboard",
-  "/forms": "Forms",
 }
 
 export function SiteHeader() {
   const pathname = usePathname()
+  const router = useRouter()
+  const { logoutAsync, isPending } = useLogout()
+
   const title =
     Object.entries(titles).find(
       ([path]) => pathname === path || pathname.startsWith(`${path}/`)
     )?.[1] ?? ""
+
+  const handleLogout = async () => {
+    await logoutAsync()
+    router.push("/login")
+  }
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
@@ -53,6 +64,15 @@ export function SiteHeader() {
                   <IconSettings className="size-4" />
                   Settings
                 </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive"
+                disabled={isPending}
+                onClick={handleLogout}
+              >
+                <IconLogout className="size-4" />
+                {isPending ? "Logging out…" : "Logout"}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

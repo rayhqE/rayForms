@@ -1,6 +1,7 @@
+import { z } from "zod";
 import { userService } from "../../services";
 import { authenticatedProcedure, publicProcedure, router } from "../../trpc";
-import { getAuthenticationCookie, setAuthenticationCookie } from "../../utils/cookie";
+import { clearAuthenticationCookie, getAuthenticationCookie, setAuthenticationCookie } from "../../utils/cookie";
 import { generatePath } from "../../utils/path-generator";
 import {
   createUserWithEmailAndPasswordInputModel,
@@ -58,6 +59,22 @@ export const authRouter = router({
       setAuthenticationCookie(ctx, token);
       return { id };
     }),
+  logout: authenticatedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: getPath("/logout"),
+        tags: TAGS,
+        protect: true,
+      },
+    })
+    .input(z.void())
+    .output(z.object({ success: z.boolean() }))
+    .mutation(async ({ ctx }) => {
+      clearAuthenticationCookie(ctx);
+      return { success: true };
+    }),
+
   getLoggedInUserInfo: authenticatedProcedure
     .meta({
       openapi: {

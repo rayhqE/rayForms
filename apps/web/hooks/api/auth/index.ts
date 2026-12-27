@@ -58,6 +58,16 @@ export const useSignIn = () => {
     status,
   };
 };
+export const useLogout = () => {
+  const utils = trpc.useUtils();
+  const { mutateAsync: logoutAsync, isPending } = trpc.auth.logout.useMutation({
+    onSuccess: async () => {
+      await utils.auth.getLoggedInUserInfo.invalidate();
+    },
+  });
+  return { logoutAsync, isPending };
+};
+
 export const useUser = () => {
   const {
     data: user,

@@ -48,5 +48,5 @@ export function getAuthenticationCookie(ctx: TRPCContext) {
   return ctx.getCookie(AUTHENTICATION_COOKIE_NAME);
 }
 export function clearAuthenticationCookie(ctx: TRPCContext) {
-  ctx.getCookie(AUTHENTICATION_COOKIE_NAME);
+  ctx.clearCookie(AUTHENTICATION_COOKIE_NAME);
 }

@@ -165,12 +165,11 @@ export default function LandingPage() {
           </div>
           <div className="flex items-center gap-2">
             <AnimatedThemeToggler />
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/login">Sign In</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href={dashboardHref}>Get Started</Link>
-            </Button>
+            {!isLoading && !user && (
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/login">Sign In</Link>
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -185,8 +184,8 @@ export default function LandingPage() {
           <span className="text-primary">That Feel Alive</span>
         </h1>
         <p className="mt-6 mx-auto max-w-2xl text-lg text-muted-foreground">
-          Create, share, and collect responses with rayForms — a full-stack form
-          builder with a visual editor, shareable public links, and an
+          Create, share, and collect responses with rayForms: a full-stack form
+          builder with a visual editor, shareable public links and an
           OpenAPI-documented backend.
         </p>
         <div className="mt-10 flex items-center justify-center gap-4">
@@ -222,7 +221,7 @@ export default function LandingPage() {
           >
             Rayyan
           </a>{" "}
-          · Inspired by QuestForm ·{" "}
+          · Inspired by Typeform ·{" "}
           <a
             href="https://github.com/rayhqE/rayForms"
             className="font-bold underline underline-offset-2"

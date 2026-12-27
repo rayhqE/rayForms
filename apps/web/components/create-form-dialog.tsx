@@ -25,8 +25,20 @@ type CreateFormValues = {
   description?: string;
 };
 
-export function CreateFormDialog({ redirectOnCreate = false }: { redirectOnCreate?: boolean }) {
-  const [open, setOpen] = useState(false);
+export function CreateFormDialog({
+  redirectOnCreate = false,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  trigger,
+}: {
+  redirectOnCreate?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: React.ReactNode;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = controlledOnOpenChange ?? setInternalOpen;
   const router = useRouter();
   const { createFormAsync, isPending } = useCreateForm();
   const {
@@ -51,10 +63,12 @@ export function CreateFormDialog({ redirectOnCreate = false }: { redirectOnCreat
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <PlusIcon />
-          New Form
-        </Button>
+        {trigger ?? (
+          <Button>
+            <PlusIcon />
+            New Form
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

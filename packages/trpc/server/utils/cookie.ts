@@ -7,11 +7,14 @@ const ONE_DAY = 24 * ONE_HOUR;
 const ONE_MONTH = 30 * ONE_DAY;
 const ONE_YEAR = 12 * ONE_MONTH;
 
+// The web app and API are on different sites in production, so the cookie must be SameSite=None there.
+const isProd = (process.env.NODE_ENV as string) === "prod";
+
 const defaultCookieOption: CookieOptions = {
   path: "/",
   httpOnly: true,
-  secure: false,
-  sameSite: "strict",
+  secure: isProd,
+  sameSite: isProd ? "none" : "strict",
   maxAge: ONE_YEAR, // One Year
 };
 
@@ -33,7 +36,8 @@ export function getCookieFactory(req: Request) {
 
 export function clearCookieFactory(res: Response) {
   return function clearCookie(name: string) {
-    res.clearCookie(name);
+    const { maxAge, ...opts } = defaultCookieOption;
+    res.clearCookie(name, opts);
   };
 }
 

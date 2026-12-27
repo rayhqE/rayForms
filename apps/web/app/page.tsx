@@ -55,7 +55,7 @@ const features = [
     background: (
       <Marquee
         pauseOnHover
-        className="absolute top-8 [mask-image:linear-gradient(to_top,transparent_30%,#000_100%)] [--duration:18s]"
+        className="absolute top-8 mask-[linear-gradient(to_top,transparent_30%,#000_100%)] [--duration:18s]"
       >
         {fieldTypes.map((f) => (
           <div
@@ -77,7 +77,7 @@ const features = [
       "Every submission lands in your dashboard with dynamic columns per form.",
     className: "col-span-3 lg:col-span-2",
     background: (
-      <div className="absolute top-4 right-4 w-80 space-y-2 [mask-image:linear-gradient(to_top,transparent_10%,#000_100%)]">
+      <div className="absolute top-4 right-4 w-80 space-y-2 mask-[linear-gradient(to_top,transparent_10%,#000_100%)]">
         {mockSubmissions.map((s, i) => (
           <div
             key={i}
@@ -100,7 +100,7 @@ const features = [
       "Every form gets a public URL — no account needed to respond.",
     className: "col-span-3 lg:col-span-2",
     background: (
-      <div className="absolute top-6 left-6 right-6 [mask-image:linear-gradient(to_top,transparent_10%,#000_100%)]">
+      <div className="absolute top-6 left-6 right-6 mask-[linear-gradient(to_top,transparent_10%,#000_100%)]">
         <div className="rounded-xl border-2 border-black bg-secondary px-4 py-3 shadow-[3px_3px_0px_black] font-mono text-sm">
           <span className="text-muted-foreground select-none">rayforms.app/</span>
           <span className="font-bold text-primary">form/abc-123-def</span>
@@ -127,7 +127,7 @@ const features = [
       "Every endpoint is documented and explorable via Scalar at /docs.",
     className: "col-span-3 lg:col-span-1",
     background: (
-      <div className="absolute top-6 left-4 right-4 space-y-2 [mask-image:linear-gradient(to_top,transparent_10%,#000_100%)]">
+      <div className="absolute top-6 left-4 right-4 space-y-2 mask-[linear-gradient(to_top,transparent_10%,#000_100%)]">
         {apiRoutes.map((r) => (
           <div
             key={r.path}

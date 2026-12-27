@@ -15,7 +15,6 @@ import {
   IconListDetails,
   IconReport,
   IconSearch,
-  IconSettings,
   IconUsers,
   IconFileTextBolt,
 } from "@tabler/icons-react";
@@ -49,13 +48,7 @@ const navData = {
     },
   ],
   navClouds: [],
-  navSecondary: [
-    {
-      title: "Settings",
-      url: "#",
-      icon: IconSettings,
-    },
-  ],
+  navSecondary: [],
   documents: [],
 };
 
